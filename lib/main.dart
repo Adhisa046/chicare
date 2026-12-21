@@ -1,121 +1,292 @@
- import 'package:flutter/material.dart';
+
+import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const ChicareApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class ChicareApp extends StatelessWidget {
+  const ChicareApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Chicare',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF7FAF7),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF238B57),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF238B57),
+          foregroundColor: Colors.white,
+          centerTitle: false,
+        ),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const HomePage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _HomePageState extends State<HomePage> {
+  int selectedIndex = 0;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  final List<String> titles = [
+    'Beranda',
+    'Deteksi Penyakit',
+    'Informasi Penyakit',
+    'Artikel Edukasi',
+    'Riwayat Deteksi',
+  ];
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: Text(titles[selectedIndex]),
+        actions: [
+          IconButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Notifikasi Chicare'),
+                ),
+              );
+            },
+            icon: const Icon(Icons.notifications_none),
+          ),
+        ],
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+
+      body: IndexedStack(
+        index: selectedIndex,
+        children: const [
+          BerandaContent(),
+          MenuContent(
+            icon: Icons.camera_alt_outlined,
+            title: 'Deteksi Penyakit',
+            description:
+                'Periksa kondisi tanaman cabai melalui foto daun.',
+          ),
+          MenuContent(
+            icon: Icons.local_florist_outlined,
+            title: 'Informasi Penyakit',
+            description:
+                'Pelajari berbagai penyakit pada tanaman cabai.',
+          ),
+          MenuContent(
+            icon: Icons.menu_book_outlined,
+            title: 'Artikel Edukasi',
+            description:
+                'Baca artikel dan tips perawatan tanaman cabai.',
+          ),
+          MenuContent(
+            icon: Icons.history,
+            title: 'Riwayat Deteksi',
+            description:
+                'Lihat riwayat hasil deteksi penyakit tanaman cabai.',
+          ),
+        ],
+      ),
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.camera_alt_outlined),
+            label: 'Deteksi',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.eco_outlined),
+            label: 'Penyakit',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            label: 'Artikel',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history),
+            label: 'Riwayat',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BerandaContent extends StatelessWidget {
+  const BerandaContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE1F2E7),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Selamat Datang di Chicare!',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF175C37),
+                ),
+              ),
+              SizedBox(height: 10),
+              Text(
+                'Kenali penyakit tanaman cabai dan temukan '
+                'informasi penanganannya dengan mudah.',
+                style: TextStyle(fontSize: 14),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 25),
+
+        const Text(
+          'Menu Utama',
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        const FeatureCard(
+          icon: Icons.camera_alt_outlined,
+          title: 'Deteksi Penyakit',
+          description: 'Deteksi penyakit tanaman cabai.',
+        ),
+
+        const FeatureCard(
+          icon: Icons.eco_outlined,
+          title: 'Informasi Penyakit',
+          description: 'Kenali gejala dan penyebab penyakit.',
+        ),
+
+        const FeatureCard(
+          icon: Icons.menu_book_outlined,
+          title: 'Artikel Edukasi',
+          description: 'Pelajari cara merawat tanaman cabai.',
+        ),
+
+        const FeatureCard(
+          icon: Icons.history,
+          title: 'Riwayat Deteksi',
+          description: 'Lihat hasil deteksi sebelumnya.',
+        ),
+      ],
+    );
+  }
+}
+
+class FeatureCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const FeatureCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(12),
+        leading: CircleAvatar(
+          backgroundColor: const Color(0xFFE1F2E7),
+          child: Icon(
+            icon,
+            color: const Color(0xFF238B57),
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(description),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      ),
+    );
+  }
+}
+
+class MenuContent extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const MenuContent({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('You have pushed the button this many times:'),
+            Icon(
+              icon,
+              size: 80,
+              color: const Color(0xFF238B57),
+            ),
+            const SizedBox(height: 20),
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              title,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              description,
+              textAlign: TextAlign.center,
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
